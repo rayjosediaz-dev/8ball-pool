@@ -31,7 +31,7 @@ jobs:
             -isysroot "$SDK" -miphoneos-version-min=13.0 -O2 -dynamiclib \
             -fvisibility=default -Iinclude -Iios \
             src/PoolEngine.cpp ios/PantherPoolViewController.mm \
-            -framework Foundation -framework UIKit \
+            -framework Foundation -framework UIKit -framework CoreGraphics -framework QuartzCore \
             -install_name @rpath/libPantherPool.dylib \
             -o dist/libPantherPool.dylib
           xcrun --sdk iphoneos lipo -info dist/libPantherPool.dylib
