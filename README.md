@@ -1,30 +1,23 @@
 # Panther Pool Engine 🎱
 
-Motor independiente de billar 2D en C++17 para proyectos propios.
+Simulador de billar 2D independiente en C++17 y Objective-C++ para iOS.
 
-## Funciones de esta primera versión
-- Movimiento de bolas con desaceleración
-- Rebotes simples en las bandas
-- Colisiones elásticas aproximadas entre bolas
-- Predicción de trayectorias sin modificar el estado de la mesa
-- Ejemplo ejecutable y pruebas automatizadas con GitHub Actions
+## Funciones
+- Conserva la API original de movimiento, predicción y disparos.
+- Colisiones, fricción, rebotes de bandas, seis troneras y rotación lateral aproximada.
+- Planificación de tiros: Auto Aim, Auto Pocket, Auto Power, Auto Spin y Auto Play (búsqueda por simulación).
+- Panel UIKit negro/verde con mesa, bolas, seis troneras, trayectoria, menú flotante arrastrable/minimizable, interruptores y ajustes de líneas y potencia.
+- Workflow GitHub Actions en Linux y macOS, con compilación de `libPantherPool.dylib` para iOS ARM64 y publicación del artefacto.
 
-## Compilar
+## Pruebas
 ```bash
-cmake -S . -B build
-cmake --build build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-./build/pool_demo
 ```
 
-## Integración
-La biblioteca `panther_pool` expone las posiciones y trayectorias que una app propia puede dibujar. Usa unidades de metros y pasos de tiempo pequeños (por ejemplo 1/120 s).
+## Integración iOS
+Integra `ios/PantherPoolViewController.h` en tu propia aplicación y presenta `PantherPoolViewController` desde otro controlador. El workflow compila un archivo `.dylib` para iphoneos/ARM64. La aplicación anfitriona debe integrar y firmar correctamente la biblioteca. Los archivos compilados se descargan desde **Actions → workflow run → Artifacts**.
 
-## Limitaciones actuales
-Es un modelo simplificado: no implementa troneras, giro, fricción avanzada, controles gráficos, Auto Aim ni Auto Play. No incluye inyección en aplicaciones de terceros. Las predicciones son para la mesa del simulador y no representan la física exacta de 8 Ball Pool.
-
-## Próximos pasos
-1. Troneras y detección de bolas embocadas.
-2. Cálculo de tiros hacia agujeros para un simulador propio.
-3. Visualizador 2D de trayectorias y menú interactivo.
-4. Integración nativa en iOS/Android con una app propia.
+## Limitaciones
+El motor es una aproximación 2D: no representa con precisión toda la rotación 3D ni implementa todas las reglas de 8-ball. Los planes de tiro no garantizan embocar. No accede a memoria ni interactúa con aplicaciones ajenas. El proyecto necesita una compilación de Xcode y pruebas de integración reales en iPhone antes de distribuir una app final.
