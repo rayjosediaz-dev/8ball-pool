@@ -1,7 +1,8 @@
-name: Build and test C++ engine
+name: Build, test and iOS ARM64 dylib
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
   test:
     strategy:
@@ -11,8 +12,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build
         run: cmake --build build --parallel
       - name: Test
         run: ctest --test-dir build --output-on-failure
+  ios-dylib:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode toolchain
+        run: xcodebuild -version
+      - name: Build iOS ARM64 dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p dist
+          xcrun --sdk iphoneos clang++ -std=c++17 -fobjc-arc -arch arm64 \
+            -isysroot "$SDK" -miphoneos-version-min=13.0 -O2 -dynamiclib \
+            -fvisibility=default -Iinclude -Iios \
+            src/PoolEngine.cpp ios/PantherPoolViewController.mm \
+            -framework Foundation -framework UIKit \
+            -install_name @rpath/libPantherPool.dylib \
+            -o dist/libPantherPool.dylib
+          xcrun --sdk iphoneos lipo -info dist/libPantherPool.dylib
+          file dist/libPantherPool.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PantherPool-iOS-ARM64-dylib
+          path: dist/libPantherPool.dylib
+          if-no-files-found: error
