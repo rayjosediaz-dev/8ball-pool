@@ -79,6 +79,9 @@ using namespace panther;
  PantherTableView *_table;
  UIView *_panel;
  UIButton *_minimize;
+ UIButton *_visibilityButton;
+ UIButton *_pocketButton;
+ NSInteger _selectedPocket;
  UISlider *_powerSlider;
  UISlider *_widthSlider;
  UISlider *_lengthSlider;
@@ -98,11 +101,21 @@ using namespace panther;
  _panel.backgroundColor=[UIColor colorWithRed:.035 green:.06 blue:.045 alpha:.94];_panel.layer.cornerRadius=14;
  _panel.layer.borderWidth=1;_panel.layer.borderColor=[UIColor systemGreenColor].CGColor;
  [self.view addSubview:_panel];
- UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(14,8,172,30)];title.text=@"PANTHER POOL";
+ _visibilityButton=[UIButton buttonWithType:UIButtonTypeSystem];
+ _visibilityButton.frame=CGRectMake(self.view.bounds.size.width-75,48,68,34);
+ _visibilityButton.autoresizingMask=UIViewAutoresizingFlexibleLeftMargin;
+ [_visibilityButton setTitle:@"Hide" forState:UIControlStateNormal];
+ [_visibilityButton addTarget:self action:@selector(toggleVisibility) forControlEvents:UIControlEventTouchUpInside];
+ [self.view addSubview:_visibilityButton];
+ UILabel *title=[[UILabel alloc]initWithFrame:CGRectMake(14,8,145,30)];title.text=@"PANTHER POOL";
  title.font=[UIFont boldSystemFontOfSize:18];title.textColor=[UIColor systemGreenColor];[_panel addSubview:title];
  _minimize=[UIButton buttonWithType:UIButtonTypeSystem];_minimize.frame=CGRectMake(194,8,42,32);
  [_minimize setTitle:@"−" forState:UIControlStateNormal];
  [_minimize addTarget:self action:@selector(togglePanel) forControlEvents:UIControlEventTouchUpInside];[_panel addSubview:_minimize];
+ _pocketButton=[UIButton buttonWithType:UIButtonTypeSystem];_pocketButton.frame=CGRectMake(153,8,40,32);
+ [_pocketButton setTitle:@"P1" forState:UIControlStateNormal];
+ [_pocketButton addTarget:self action:@selector(nextPocket) forControlEvents:UIControlEventTouchUpInside];
+ [_panel addSubview:_pocketButton];
  UIPanGestureRecognizer *drag=[[UIPanGestureRecognizer alloc]initWithTarget:self action:@selector(dragPanel:)];
  [_panel addGestureRecognizer:drag];
  _switches=[NSMutableDictionary dictionary];
@@ -153,13 +166,21 @@ using namespace panther;
 - (void)fire {
  AssistOptions opts;opts.autoAim=_switches[@"Auto Aim"].on;opts.autoPlay=_switches[@"Auto Play"].on;
  opts.autoPocket=_switches[@"Auto Pocket"].on;opts.autoPower=_switches[@"Auto Power"].on;
- opts.autoSpin=_switches[@"Auto Spin"].on;opts.fixedSpeed=_powerSlider.value;
+ opts.autoSpin=_switches[@"Auto Spin"].on;opts.fixedSpeed=_powerSlider.value;opts.fixedPocket=(std::size_t)_selectedPocket;
  if(opts.autoPlay){_engine->autoPlay(0,opts);}
  else if(!_engine->balls().empty()&&_engine->balls()[0].active){
   Vec2 d{1,0};if(opts.autoAim){auto p=_engine->planShot(0,opts);if(p.valid)d=p.direction;}
   _engine->shoot(0,d,_powerSlider.value,opts.autoSpin?0.2:0);
  }
  [_table setNeedsDisplay];
+}
+- (void)nextPocket {
+ _selectedPocket=(_selectedPocket+1)%6;
+ [_pocketButton setTitle:[NSString stringWithFormat:@"P%ld",(long)_selectedPocket+1] forState:UIControlStateNormal];
+}
+- (void)toggleVisibility {
+ _panel.hidden=!_panel.hidden;
+ [_visibilityButton setTitle:_panel.hidden?@"Show":@"Hide" forState:UIControlStateNormal];
 }
 - (void)reset {[self resetBalls];[_table setNeedsDisplay];}
 - (void)tick:(CADisplayLink *)sender {
