@@ -8,7 +8,7 @@ struct Ball { Vec2 position; Vec2 velocity; bool active=true; double spin=0; };
 struct Settings { double width=2.54,height=1.27,radius=0.028575,restitution=0.88,railRestitution=0.82,rollingFriction=0.42,pocketRadius=0.073,spinDecay=2.0,spinCurve=0.012; };
 struct Sample { double time; std::vector<Vec2> positions; std::vector<bool> active; };
 struct ShotPlan { bool valid=false; std::size_t target=0,pocket=0; Vec2 direction{}; double speed=0,spin=0; double score=-1e9; };
-struct AssistOptions { bool autoAim=true,autoPlay=true,autoPocket=true,autoPower=true,autoSpin=true; double fixedSpeed=2.0,fixedSpin=0; };
+struct AssistOptions { bool autoAim=true,autoPlay=true,autoPocket=true,autoPower=true,autoSpin=true; double fixedSpeed=2.0,fixedSpin=0; std::size_t fixedPocket=0; };
 class PoolEngine {
 public:
  explicit PoolEngine(Settings settings = {});
