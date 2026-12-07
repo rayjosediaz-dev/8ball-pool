@@ -93,6 +93,7 @@ ShotPlan PoolEngine::planShot(std::size_t cueIndex,AssistOptions options)const{
   if(i==cueIndex||!balls_[i].active)continue;
   Vec2 target=balls_[i].position;
   for(std::size_t p=0;p<holes.size();++p){
+   if(!options.autoPocket && p!=options.fixedPocket)continue;
    Vec2 toPocket=normalized(holes[p]-target);if(length(toPocket)<0.5)continue;
    Vec2 ghost=target-toPocket*(settings_.radius*2);
    Vec2 aim=normalized((options.autoAim?ghost:target)-cue);
